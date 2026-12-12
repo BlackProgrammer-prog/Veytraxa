@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Runnable packed examples</title><style>html{background:#edf4f6;color:#102631;font:16px/1.6 system-ui,sans-serif}
+body{background:white;max-width:980px;margin:auto;padding:2rem min(5vw,36px)}a{color:#07576a}
+h1,h2{line-height:1.28}nav,.toc{padding:.65rem;background:#e8f4f4}pre{overflow:auto;background:#edf4f6;padding:1rem}
+pre,code{direction:ltr;unicode-bidi:isolate}table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #cad7db;padding:.4rem .55rem;text-align:start}tr:nth-child(even){background:#f5f8fa}</style><nav><a href="../index.html">SDK index · فهرست بسته</a></nav><main><div class="toc">
+<ul>
+<li><a href="#runnable-packed-examples">Runnable packed examples</a></li>
+</ul>
+</div>
+<h1 id="runnable-packed-examples">Runnable packed examples</h1>
+<p>Use Node 24.17.0, Bash and npm. The delivered lockfiles pin the example tools and transitive dependencies. From the extracted handoff, run:</p>
+<pre><code class="language-sh">work=$(mktemp -d)
+bash examples/prepare-clean-apps.sh package/veytraxa-0.1.0-beta.1.tgz &quot;$work&quot;
+(cd &quot;$work/standalone&quot; &amp;&amp; PORT=4301 node server.mjs)
+</code></pre>
+<p>Open <code>http://127.0.0.1:4301/</code>. The standalone setup produces the same synthetic scene and timeline used by the independent checks. Repeat with <code>react</code> or <code>three</code> and another port. The Three app also exposes <code>/webgpu.html</code> and the companion comparison at <code>/compare.html?mode=companion</code>.</p>
+<p>For Next, run <code>cd "$work/next"</code>, <code>node fixtures.mjs</code>, <code>NEXT_TELEMETRY_DISABLED=1 npx --no-install next build --webpack</code>, and <code>npx --no-install next start -p 4304</code>. Open the dashboard for the combined Next + React + Three.js + Veytraxa path. The catalog defers its decorative graphics until requested. Set <code>VTX_STATIC_EXPORT=1</code> for the Webpack static build and serve <code>out/</code> with the provided static server and content headers. The development server also supports the configured loopback origin.</p>
+<ul>
+<li><a href="standalone/main.mjs">Standalone entry</a></li>
+<li><a href="react/main.jsx">React entry</a></li>
+<li><a href="next/app/viewers.tsx">Next client views</a></li>
+<li><a href="three/main.mjs">Three companion entry</a></li>
+</ul></main></html>

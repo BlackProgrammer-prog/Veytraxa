@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:veytraxa:manifest:2",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "buildId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "kind": {
+            "enum": [
+              "js",
+              "wasm",
+              "wgsl",
+              "geometry",
+              "texture",
+              "preview",
+              "css",
+              "other"
+            ]
+          },
+          "compressedBytesEstimate": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "decodedBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "estimatedGpuBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dependsOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "sha256",
+          "kind",
+          "compressedBytesEstimate",
+          "decodedBytes",
+          "estimatedGpuBytes",
+          "dependsOn"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priority": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "role": {
+            "enum": [
+              "essential",
+              "primary",
+              "interactive",
+              "secondary",
+              "decorative",
+              "background",
+              "optional"
+            ]
+          },
+          "critical": {
+            "type": "boolean"
+          },
+          "minimumCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "targetQuality": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "fallbackVariantId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "quality": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "requiresFeatures": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "resourceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "renderer": {
+                  "type": "object"
+                },
+                "costProfileId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "strategy": {
+                  "enum": [
+                    "static",
+                    "gallery",
+                    "procedural-gpu",
+                    "baked-animation",
+                    "approximate-shader",
+                    "video"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "quality",
+                "capabilities",
+                "requiresFeatures",
+                "resourceIds",
+                "renderer",
+                "costProfileId",
+                "strategy"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "priority",
+          "role",
+          "critical",
+          "minimumCapabilities",
+          "targetQuality",
+          "fallbackVariantId",
+          "variants"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "costProfiles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "deviceClass": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frameP95Ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "steadyPowerW": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "setupEnergyJ": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "prepareSeconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "switchSeconds": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "peakExtraBytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "confidence": {
+            "enum": [
+              "calibrated",
+              "estimated",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "deviceClass",
+          "frameP95Ms",
+          "steadyPowerW",
+          "setupEnergyJ",
+          "prepareSeconds",
+          "switchSeconds",
+          "peakExtraBytes",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "transitionRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sceneId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "extraResourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "stateAdapterId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transitionCostProfileId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sceneId",
+          "from",
+          "to",
+          "id",
+          "extraResourceIds",
+          "stateAdapterId",
+          "transitionCostProfileId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "candidateGroups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edgeIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "edgeIds"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "buildId",
+    "resources",
+    "scenes",
+    "costProfiles",
+    "transitionRules",
+    "candidateGroups"
+  ],
+  "additionalProperties": false,
+  "$comment": "Application validates unique IDs, references, resource DAG (strategy cycles permitted), one edge per scene/group, supported adapters, capability compatibility, finite values and allowlisted URLs. Profiles are estimates with provenance; null unknown. Resource bytes not allocation IDs."
+}

@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:veytraxa:run:2",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "studyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataKind": {
+      "enum": [
+        "real",
+        "simulated",
+        "synthetic"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "B0",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "X",
+        "O",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10"
+      ]
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "configHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manifestHash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deviceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deviceMetadata": {
+      "type": "object"
+    },
+    "sceneId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "networkProfile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "networkMetadata": {
+      "type": "object"
+    },
+    "cacheState": {
+      "enum": [
+        "cold",
+        "warm",
+        "unknown"
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "blockId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "durationMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "application_failure",
+        "external_invalid",
+        "incomplete"
+      ]
+    },
+    "failureReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "measured",
+              "estimated",
+              "unsupported",
+              "missing",
+              "censored",
+              "simulated"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "unit",
+          "source",
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "required": [
+        "lcp_ms",
+        "critical_ready_ms",
+        "code_transfer_bytes",
+        "total_transfer_bytes",
+        "utility_auc",
+        "energy_j",
+        "selector_p95_ms",
+        "frame_p95_ms",
+        "shared_dependency_bytes",
+        "switch_count",
+        "selector_truncation_count",
+        "oracle_gap",
+        "strategy_ready_prediction_error_ms"
+      ]
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "studyId",
+    "runId",
+    "dataKind",
+    "mode",
+    "commit",
+    "configHash",
+    "manifestHash",
+    "deviceId",
+    "deviceMetadata",
+    "sceneId",
+    "networkProfile",
+    "networkMetadata",
+    "cacheState",
+    "seed",
+    "blockId",
+    "durationMs",
+    "status",
+    "failureReason",
+    "metrics",
+    "artifacts",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "$comment": "Enforce finite values; unavailable metric value null; measured requires actual provenance; application-level validation must reject synthetic values in real results."
+}

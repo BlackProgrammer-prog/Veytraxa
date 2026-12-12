@@ -1,0 +1,64 @@
+{
+  "version": "0.2-pars-x-proposed",
+  "status": "unvalidated engineering defaults; freeze after pilot",
+  "horizonSeconds": 5,
+  "tickMs": 2000,
+  "selectorBudgetMs": 5,
+  "dispatchTargetMs": 1,
+  "candidateCapPerScene": 32,
+  "optionalConcurrency": 2,
+  "cooldownMs": 5000,
+  "goodWindowsForUpgrade": 2,
+  "badWindowsForDowngrade": 2,
+  "minRBytesPerSec": 1024,
+  "fpsTargets": [
+    30,
+    60
+  ],
+  "frameSafetyMarginMs": 2,
+  "reference": {
+    "readySeconds": 2,
+    "energyJ": 5,
+    "frameMs": 16.667,
+    "memoryBytes": 33554432,
+    "switchSeconds": 0.05,
+    "bytes": 131072
+  },
+  "weights": {
+    "alpha": 0.1,
+    "betaBase": 0.1,
+    "batterySensitivity": 4,
+    "gammaSwitch": 0.1
+  },
+  "theta": 0.01,
+  "epsilon": 1e-06,
+  "budgets": {
+    "initialLogicalGpuBytes": 33554432,
+    "initialNetworkBytesPerHorizon": 131072,
+    "energyJ": null
+  },
+  "notes": "Unvalidated engineering defaults; freeze after pilot. X objective uses weights alpha, betaBase adjusted by battery, gammaSwitch; legacyB6 uses old ratio. C_switch normalized by reference.switchSeconds. Unknown energy term disabled and flagged. Critical bandwidth reserved; no blocking probe.",
+  "groupSizeCap": 4,
+  "offlineGroupCap": 256,
+  "onlineCandidateCap": 128,
+  "enableOnlineExpansion": false,
+  "maxResourceCount": 4096,
+  "tieEpsilon": 1e-09,
+  "energyUnknownPolicy": "disable-term-and-label",
+  "oracleMaxConfigurations": 100000,
+  "legacyB6": {
+    "weights": {
+      "alpha": 1,
+      "betaBase": 1,
+      "batterySensitivity": 4,
+      "betaUnknown": 2,
+      "gammaBase": 1,
+      "frameSensitivity": 2,
+      "delta": 1,
+      "lambda": 1
+    },
+    "rho": 0.1,
+    "theta": 0.01,
+    "epsilon": 1e-06
+  }
+}

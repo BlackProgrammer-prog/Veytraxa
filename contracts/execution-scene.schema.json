@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Veytraxa semantic batch scene v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "width", "height", "ticksPerSecond", "durationTicks", "system"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "width": { "type": "integer", "minimum": 32, "maximum": 8192 },
+    "height": { "type": "integer", "minimum": 32, "maximum": 8192 },
+    "ticksPerSecond": { "type": "integer", "minimum": 1, "maximum": 240 },
+    "durationTicks": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "count", "motion"],
+      "properties": {
+        "kind": { "const": "ParticleSystem" },
+        "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,62}$" },
+        "count": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "motion": { "const": "periodic-grid-v1" }
+      }
+    }
+  }
+}

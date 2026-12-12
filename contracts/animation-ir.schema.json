@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Veytraxa animation IR v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "width",
+    "height",
+    "ticksPerSecond",
+    "durationTicks",
+    "tracks",
+    "layers"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2048
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2048
+    },
+    "ticksPerSecond": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "durationTicks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "tracks": {
+      "type": "array",
+      "maxItems": 8192,
+      "items": {
+        "$ref": "#/$defs/track"
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$"
+    },
+    "value": {
+      "type": "integer",
+      "minimum": -32768,
+      "maximum": 32767
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "channel": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/value"
+        },
+        {
+          "$ref": "#/$defs/id"
+        }
+      ]
+    },
+    "key": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        {
+          "$ref": "#/$defs/value"
+        }
+      ]
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "interpolation",
+        "keys"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "interpolation": {
+          "enum": [
+            "linear",
+            "step"
+          ]
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 65536,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "shape",
+        "x",
+        "y",
+        "size",
+        "fill"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "shape": {
+          "enum": [
+            "circle",
+            "rect"
+          ]
+        },
+        "x": {
+          "$ref": "#/$defs/channel"
+        },
+        "y": {
+          "$ref": "#/$defs/channel"
+        },
+        "size": {
+          "$ref": "#/$defs/channel"
+        },
+        "height": {
+          "$ref": "#/$defs/channel"
+        },
+        "fill": {
+          "$ref": "#/$defs/color"
+        },
+        "stroke": {
+          "$ref": "#/$defs/color"
+        },
+        "strokeWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32767
+        },
+        "interactive": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "rect"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "height"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "height"
+              ]
+            }
+          }
+        },
+        {
+          "dependentRequired": {
+            "stroke": [
+              "strokeWidth"
+            ],
+            "strokeWidth": [
+              "stroke"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

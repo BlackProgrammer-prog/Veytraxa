@@ -1,0 +1,103 @@
+{
+  "dataKind": "synthetic",
+  "purpose": "unit/oracle tests only, not experimental evidence",
+  "fixtures": [
+    {
+      "id": "shared-group",
+      "budgetBytes": 100000,
+      "resources": {
+        "shared": 80000,
+        "a": 10000,
+        "b": 10000,
+        "c": 60000
+      },
+      "actions": [
+        {
+          "id": "A",
+          "resources": [
+            "shared",
+            "a"
+          ],
+          "utility": 0.6
+        },
+        {
+          "id": "B",
+          "resources": [
+            "shared",
+            "b"
+          ],
+          "utility": 0.6
+        },
+        {
+          "id": "C",
+          "resources": [
+            "c"
+          ],
+          "utility": 0.65
+        }
+      ],
+      "weightsNeutral": true,
+      "expected": {
+        "B6": [
+          "C"
+        ],
+        "B7": [
+          "C"
+        ],
+        "X": [
+          "A",
+          "B"
+        ],
+        "O": [
+          "A",
+          "B"
+        ],
+        "unionBytes": 100000,
+        "utility": 1.2
+      }
+    },
+    {
+      "id": "energy-break-even",
+      "setupSeconds": 2,
+      "setupJ": 4,
+      "savingW": 0.6,
+      "expected": {
+        "breakEvenSeconds": 8.666666666666666,
+        "deltaJAt5": 2.2,
+        "deltaJAt10": -0.8
+      }
+    },
+    {
+      "id": "time-integrated",
+      "horizonSeconds": 5,
+      "priority": 1,
+      "actions": [
+        {
+          "id": "A",
+          "qualityGain": 0.4,
+          "readySeconds": 4
+        },
+        {
+          "id": "B",
+          "qualityGain": 0.25,
+          "readySeconds": 0.5
+        }
+      ],
+      "expected": {
+        "A": 0.08,
+        "B": 0.225,
+        "best": "B"
+      }
+    },
+    {
+      "id": "no-op",
+      "candidateObjectives": [
+        -0.1,
+        0,
+        0.005
+      ],
+      "threshold": 0.01,
+      "expected": "stay"
+    }
+  ]
+}

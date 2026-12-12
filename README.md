@@ -71,3 +71,9 @@ The packed SDK was tested with React 19.3.1, Next.js 16.5.1 and Three.js r182. N
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md), and [third-party notices](packages/veytraxa/THIRD_PARTY_NOTICES.md).
+
+## npm releases
+
+Consumers install the compiled JS/WASM package without a Rust toolchain.
+CI verifies packed installation on Linux, Windows and macOS and publishes
+version tags through npm Trusted Publishing. See the [release guide](docs/npm-release.md).

@@ -1,5 +1,9 @@
 name: Packed SDK CI
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
 permissions:
   contents: read
 env:
@@ -40,7 +44,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          packed=$(mktemp -d)
+          packed="$RUNNER_TEMP/veytraxa-package"
+          mkdir -p "$packed"
           work=$(mktemp -d)
           npm pack ./packages/veytraxa --pack-destination "$packed"
           bash examples/examples/prepare-clean-apps.sh "$packed"/veytraxa-*.tgz "$work"
@@ -49,3 +54,94 @@ jobs:
           (cd "$work/next" && npx --no-install tsc --strict --noEmit --target es2022 --module nodenext external-types.ts)
           (cd "$work/next" && npx --no-install next build --webpack)
           bash examples/tests/run-browser.sh "$work" production
+      - name: Validate release tag and archive
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          packed="$RUNNER_TEMP/veytraxa-package"
+          version=$(node -p "require('./packages/veytraxa/package.json').version")
+          node scripts/release-version.mjs "$GITHUB_REF_NAME" packages/veytraxa/package.json > "$packed/dist-tag.txt"
+          cd "$packed"
+          sha256sum "veytraxa-$version.tgz" > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: verified-npm-package
+          path: ${{ runner.temp }}/veytraxa-package
+          if-no-files-found: error
+  package-platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out the triggering commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The repository may use SHA-256 object IDs.
+          case "${#GITHUB_SHA}" in
+            40) object_format=sha1 ;;
+            64) object_format=sha256 ;;
+            *) echo "Unexpected Git object ID length" >&2; exit 1 ;;
+          esac
+          git init --object-format="$object_format"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: cargo test --locked
+      - run: pnpm build
+      - name: Install packed SDK and run both WASM modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          packed=$(mktemp -d)
+          work=$(mktemp -d)
+          npm pack ./packages/veytraxa --pack-destination "$packed"
+          cp examples/tests/portable-package.mjs "$work/"
+          cp "$packed"/veytraxa-*.tgz "$work/sdk.tgz"
+          cd "$work"
+          npm install --ignore-scripts --no-audit --no-fund ./sdk.tgz
+          node portable-package.mjs
+
+  publish-npm:
+    if: github.repository == 'BlackProgrammer-prog/Veytraxa' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [packed-sdk, package-platforms]
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: veytraxa-npm-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version: '24.17.0'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm install --global npm@12.2.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-npm-package
+          path: release
+      - name: Publish the verified tarball to npm
+        shell: bash
+        working-directory: release
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          dist_tag=$(cat dist-tag.txt)
+          case "$dist_tag" in next|latest) ;; *) exit 1 ;; esac
+          archive="veytraxa-${GITHUB_REF_NAME#v}.tgz"
+          test -f "$archive"
+          npm publish "./$archive" --access public --tag "$dist_tag" --provenance

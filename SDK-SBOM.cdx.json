@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:e95aa76b-8d26-4bdc-a26c-1e54266d8387",
+  "serialNumber": "urn:uuid:b8dd3958-5010-4aa5-946b-1c68e5e5cde1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-12T13:26:08.277Z",
+    "timestamp": "2026-12-12T15:05:59.065Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -19,12 +19,12 @@
       }
     ],
     "component": {
-      "bom-ref": "vtx-compliance.hzm4fh@1.0.0",
+      "bom-ref": "veytraxa-sdk-consumer-audit@1.0.0",
       "type": "library",
-      "name": "vtx-compliance.hzm4fh",
+      "name": "veytraxa-sdk-consumer-audit",
       "version": "1.0.0",
       "scope": "required",
-      "purl": "pkg:npm/vtx-compliance.hzm4fh@1.0.0",
+      "purl": "pkg:npm/veytraxa-sdk-consumer-audit@1.0.0",
       "properties": [],
       "externalReferences": []
     }
@@ -523,25 +523,25 @@
       ]
     },
     {
-      "bom-ref": "veytraxa@0.1.0-rc.1",
+      "bom-ref": "veytraxa@0.1.0-rc.2",
       "type": "library",
       "name": "veytraxa",
-      "version": "0.1.0-rc.1",
+      "version": "0.1.0-rc.2",
       "scope": "required",
       "author": "Mohammad Parham Azizi",
       "description": "Compiler-driven web graphics and optional framework integrations",
-      "purl": "pkg:npm/veytraxa@0.1.0-rc.1",
+      "purl": "pkg:npm/veytraxa@0.1.0-rc.2",
       "properties": [],
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "file:/tmp/vtx-compliance.hZm4FH/veytraxa-0.1.0-rc.1.tgz"
+          "url": "file:/home/parham/test/research/veytraxa/public-rc2/veytraxa-0.1.0-rc.2.tgz"
         }
       ],
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a05b44eaaa44b208da54f974b776257c8a676536e6d9c8ff390d659fc1568c0db3bf45ea039b0d47f0eeddc7721cb2821f6317bc78944bacab041f98c2b20281"
+          "content": "cb2c3a0db7eb60678b48b2d33eafbe720684c0cb3af30dfe87ce4e5e8d9f211ad8232186661084c3483f97288ea07ee918eefaaf5379407927d6ec58844336d5"
         }
       ],
       "licenses": [
@@ -555,9 +555,9 @@
   ],
   "dependencies": [
     {
-      "ref": "vtx-compliance.hzm4fh@1.0.0",
+      "ref": "veytraxa-sdk-consumer-audit@1.0.0",
       "dependsOn": [
-        "veytraxa@0.1.0-rc.1"
+        "veytraxa@0.1.0-rc.2"
       ]
     },
     {
@@ -626,7 +626,7 @@
       "dependsOn": []
     },
     {
-      "ref": "veytraxa@0.1.0-rc.1",
+      "ref": "veytraxa@0.1.0-rc.2",
       "dependsOn": [
         "@webgpu/types@0.1.74",
         "ajv@8.20.0",

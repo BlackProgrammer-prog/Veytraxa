@@ -2,11 +2,11 @@
 
 Veytraxa is a TypeScript SDK for compiler-driven web graphics. Compile point clouds, graph data, or 2D timelines with Node.js. Then load the generated assets in a browser with standalone WebGPU, React, Next.js, or an existing Three.js application.
 
-**Current version:** `0.1.0-rc.1` · **License:** MIT · **Install:** build and pack from source
+**Current version:** `0.1.0-rc.2` · **License:** MIT · **Install:** build and pack from source
 
 ## Quick start
 
-Use Node.js 24.17.0 and Bash. From a fresh checkout:
+Use Node.js 24.17.0, Bash, and Rustup for the pinned Rust toolchain. From a fresh checkout:
 
 ```bash
 corepack enable
@@ -16,7 +16,7 @@ pnpm build
 packed=$(mktemp -d)
 work=$(mktemp -d)
 npm pack ./packages/veytraxa --pack-destination "$packed"
-bash examples/examples/prepare-clean-apps.sh "$packed/veytraxa-0.1.0-rc.1.tgz" "$work"
+bash examples/examples/prepare-clean-apps.sh "$packed/veytraxa-0.1.0-rc.2.tgz" "$work"
 (cd "$work/standalone" && PORT=4301 node server.mjs)
 ```
 
@@ -56,6 +56,7 @@ Call `scene.loadAll()` and render again when more detail is needed. Call `dispos
 | --- | --- |
 | `veytraxa` | Native WebGPU data scenes, point picking and updates |
 | `veytraxa/animation` | Compiled Canvas 2D timelines driven by your own loop |
+| `veytraxa/animation/wasm` | On-demand Rust orbit and baked-pose transforms |
 | `veytraxa/react` | Canvas lifecycle, loading state and fallback UI |
 | `veytraxa/next` | Node prebuild that compiles and publishes static scene assets |
 | `veytraxa/three` | Progressive point geometry in a host-owned Three.js scene |

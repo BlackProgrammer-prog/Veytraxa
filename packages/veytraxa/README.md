@@ -3,7 +3,7 @@
 Veytraxa compiles point, edge and animation inputs into browser assets. Use its independent WebGPU data renderer, the React adapter, a Node prebuild for Next.js, or the Three.js point-cloud companion.
 
 ```sh
-npm install ./veytraxa-0.1.0-rc.1.tgz
+npm install ./veytraxa-0.1.0-rc.2.tgz
 npx --no-install veytraxa compile-data --input scene.json --out public/cloud
 ```
 
@@ -34,3 +34,20 @@ model.mixer.clipAction(model.clips[0]).play();
 ```
 
 The optional subpath parses glTF 2.0 and GLB using Three.js GLTFLoader. It preserves native skeletal and morph tracks and uses caller-supplied blobs for relative external assets. It rejects arbitrary remote URLs and unsupported required extensions. The engine can also borrow a host GPUDevice via `createEngine({ canvas, device })`. With Three.js r182, the host may pass that device to WebGPURenderer. Each renderer owns its own allocations; device identity does not expose a Three.js API for importing Veytraxa GPU buffers.
+
+## Rust WebAssembly animation
+
+The package includes two independently served Rust animation kernels. Resolve the
+assets from `veytraxa/wasm/animation_base.wasm` and
+`veytraxa/wasm/animation_extra.wasm`, and serve them as `application/wasm`
+on the same origin. Import the optional loader only in applications that use it.
+
+```js
+import { loadOrbitTransform } from "veytraxa/animation/wasm";
+const update = await loadOrbitTransform(new URL("/wasm/animation_base.wasm", location.href), location.origin);
+const matrix = new Float32Array(16);
+update(0, 0.55, 0.15, matrix);
+```
+
+The optional `loadBakedOrbitTransform` loads a separate module for interpolating
+baked sine/cosine pairs. The application owns the render loop and its matrix.

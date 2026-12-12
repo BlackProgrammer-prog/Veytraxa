@@ -9,3 +9,8 @@ Added the standalone data-scene engine, React lifecycle integration, Next.js pre
 ## Veytraxa 0.1.0-rc.1 | industrial release candidate
 
 Added the optional controlled glTF loader, native skeletal and morph playback, and host-owned WebGPU device support.
+
+## Veytraxa 0.1.0-rc.2
+
+Restores the Rust animation kernels in the public package. The Three.js example
+exercises the base and optional baked WASM paths with real browser transfers.

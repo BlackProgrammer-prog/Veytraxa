@@ -1,0 +1,149 @@
+{
+  "name": "veytraxa",
+  "version": "0.1.0-rc.1",
+  "description": "Compiler-driven web graphics and optional framework integrations",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "files": [
+    "dist",
+    "shaders",
+    "bin",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./shaders/base.wgsl": "./shaders/base.wgsl",
+    "./webgpu": {
+      "types": "./dist/webgpu.d.ts",
+      "default": "./dist/webgpu.js"
+    },
+    "./policy": {
+      "types": "./dist/policy.d.ts",
+      "default": "./dist/policy.js"
+    },
+    "./optimization": {
+      "types": "./dist/optimization.d.ts",
+      "default": "./dist/optimization.js"
+    },
+    "./oracle": {
+      "types": "./dist/oracle.d.ts",
+      "default": "./dist/oracle.js"
+    },
+    "./transition": {
+      "types": "./dist/transition.d.ts",
+      "default": "./dist/transition.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler.d.ts",
+      "default": "./dist/compiler.js"
+    },
+    "./animation": {
+      "types": "./dist/animation/runtime.d.ts",
+      "default": "./dist/animation/runtime.js"
+    },
+    "./animation/compiler": {
+      "types": "./dist/animation/compiler.d.ts",
+      "default": "./dist/animation/compiler.js"
+    },
+    "./animation/webgpu": {
+      "types": "./dist/animation/webgpu.d.ts",
+      "default": "./dist/animation/webgpu.js"
+    },
+    "./animation/cache": {
+      "types": "./dist/animation/cache.d.ts",
+      "default": "./dist/animation/cache.js"
+    },
+    "./animation/asset-cache": {
+      "types": "./dist/animation/asset-cache.d.ts",
+      "default": "./dist/animation/asset-cache.js"
+    },
+    "./animation/adaptation": {
+      "types": "./dist/animation/adaptation.d.ts",
+      "default": "./dist/animation/adaptation.js"
+    },
+    "./animation/portfolio": {
+      "types": "./dist/animation/portfolio.d.ts",
+      "default": "./dist/animation/portfolio.js"
+    },
+    "./animation/personalization": {
+      "types": "./dist/animation/personalization.d.ts",
+      "default": "./dist/animation/personalization.js"
+    },
+    "./execution/compiler": {
+      "types": "./dist/execution/compiler.d.ts",
+      "default": "./dist/execution/compiler.js"
+    },
+    "./execution/webgpu": {
+      "types": "./dist/execution/webgpu.d.ts",
+      "default": "./dist/execution/webgpu.js"
+    },
+    "./execution/data-compiler": {
+      "types": "./dist/execution/data-compiler.d.ts",
+      "default": "./dist/execution/data-compiler.js"
+    },
+    "./execution/data-webgpu": {
+      "types": "./dist/execution/data-webgpu.d.ts",
+      "default": "./dist/execution/data-webgpu.js"
+    },
+    "./execution/native": {
+      "types": "./dist/execution/native.d.ts",
+      "default": "./dist/execution/native.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./runtime": {
+      "types": "./dist/sdk/runtime.d.ts",
+      "default": "./dist/sdk/runtime.js"
+    },
+    "./three": {
+      "types": "./dist/three.d.ts",
+      "default": "./dist/three.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "node": "./dist/next.js"
+    },
+    "./three/gltf": {
+      "types": "./dist/sdk/gltf.d.ts",
+      "default": "./dist/sdk/gltf.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node copy-contracts.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@webgpu/types": "0.1.74",
+    "ajv": "8.20.0",
+    "@types/three": "0.182.0"
+  },
+  "bin": {
+    "veytraxa": "./bin/veytraxa.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "three": "0.182.x"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24.17.0"
+  },
+  "author": "Mohammad Parham Azizi"
+}

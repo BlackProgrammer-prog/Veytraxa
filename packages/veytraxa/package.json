@@ -1,6 +1,6 @@
 {
   "name": "veytraxa",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "description": "Compiler-driven web graphics and optional framework integrations",
   "type": "module",
   "private": false,
@@ -112,10 +112,16 @@
     "./three/gltf": {
       "types": "./dist/sdk/gltf.d.ts",
       "default": "./dist/sdk/gltf.js"
-    }
+    },
+    "./animation/wasm": {
+      "types": "./dist/animation/wasm.d.ts",
+      "default": "./dist/animation/wasm.js"
+    },
+    "./wasm/animation_base.wasm": "./dist/wasm/animation_base.wasm",
+    "./wasm/animation_extra.wasm": "./dist/wasm/animation_extra.wasm"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node copy-contracts.mjs",
+    "build": "tsc -p tsconfig.json && node copy-contracts.mjs && node build-wasm.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

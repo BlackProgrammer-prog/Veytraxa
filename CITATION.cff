@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Use this metadata to cite the Veytraxa SDK release candidate."
+title: "Veytraxa"
+type: software
+authors:
+  - given-names: "Mohammad Parham"
+    family-names: Azizi
+version: "0.1.0-rc.1"
+license: MIT
+abstract: "Compiler-driven browser graphics with optional React, Next.js and Three.js workflows."

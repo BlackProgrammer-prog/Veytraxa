@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/animation-base", "crates/animation-extra"]
+resolver = "3"

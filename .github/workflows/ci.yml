@@ -1,0 +1,31 @@
+name: Packed SDK CI
+on: [push, pull_request]
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+jobs:
+  packed-sdk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify the packed distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          packed=$(mktemp -d)
+          work=$(mktemp -d)
+          npm pack ./packages/veytraxa --pack-destination "$packed"
+          bash examples/examples/prepare-clean-apps.sh "$packed"/veytraxa-*.tgz "$work"
+          VTX_CLEAN="$work" node --test examples/tests/packed-contracts.mjs
+          cp examples/tests/external-types.ts "$work/next/"
+          (cd "$work/next" && npx --no-install tsc --strict --noEmit --target es2022 --module nodenext external-types.ts)
+          (cd "$work/next" && npx --no-install next build --webpack)
+          bash examples/tests/run-browser.sh "$work" production

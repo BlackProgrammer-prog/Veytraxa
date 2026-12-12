@@ -25,6 +25,8 @@ for app in standalone react three next; do
     esac
     if [[ -f "$bundle/example-locks/$app/package-lock.json" ]]; then
       cp "$bundle/example-locks/$app/"{package.json,package-lock.json} .
+      version=$(tar -xOf veytraxa-sdk.tgz package/package.json | node -p "JSON.parse(require('node:fs').readFileSync(0,'utf8')).version")
+      node "$bundle/tests/pin-example-tarball.mjs" "$version" veytraxa-sdk.tgz
       npm ci --no-audit --no-fund
     else
       npm init -y >/dev/null

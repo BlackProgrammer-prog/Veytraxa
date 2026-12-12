@@ -2,7 +2,7 @@
 set -euo pipefail
 
 bundle=$(cd "$(dirname "$0")/.." && pwd)
-tarball=$(realpath "${1:-$bundle/package/veytraxa-0.1.0-rc.1.tgz}")
+tarball=$(realpath "${1:-$bundle/package/veytraxa-0.1.0-rc.2.tgz}")
 work=$(realpath -m "${2:-$(mktemp -d)}")
 mkdir -p "$work"
 echo "$work"
@@ -39,6 +39,8 @@ for app in standalone react three next; do
       ./node_modules/.bin/esbuild "$input" --bundle --format=esm --splitting --minify --metafile=graph.json --outdir=public
       if [[ "$app" = three ]]; then
         cp compare.html webgpu.html public/
+        mkdir -p public/wasm
+        cp node_modules/veytraxa/dist/wasm/*.wasm public/wasm/
         ./node_modules/.bin/esbuild compare.mjs webgpu.mjs --bundle --format=esm --splitting --minify --metafile=comparison-graph.json --outdir=public
       fi
       if [[ "$app" = standalone ]]; then

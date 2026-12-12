@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 
 const root = resolve(process.env.PUBLIC_DIR || "public");
-const mime = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wgsl": "text/wgsl", ".vxb": "application/octet-stream" };
+const mime = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".wgsl": "text/wgsl", ".wasm": "application/wasm", ".vxb": "application/octet-stream" };
 const port = Number(process.env.PORT || 4300);
 createServer(async (req, res) => {
   try {

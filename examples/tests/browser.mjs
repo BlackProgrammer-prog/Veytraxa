@@ -63,6 +63,14 @@ try {
         assert.equal(scene.count, 4101);
         assert.ok(scene.calls > 0 && Math.abs(scene.moved - 0.15) < 1e-6);
         assert.ok(traffic.every((url) => !/\.wgsl|data-labels/.test(url)));
+        assert.ok(!traffic.some((url) => url.endsWith(".wasm")));
+        await page.getByRole("button", { name: "Rust orbit", exact: true }).click();
+        await page.getByText("Rust orbit applied").waitFor();
+        assert.equal(traffic.filter((url) => url.endsWith(".wasm")).length, 1);
+        assert.ok(traffic.includes("/wasm/animation_base.wasm"));
+        await page.getByRole("button", { name: "Rust baked orbit" }).click();
+        await page.getByText("Rust baked orbit applied").waitFor();
+        assert.ok(traffic.includes("/wasm/animation_extra.wasm"));
         await page.goto(origin(port) + "/webgpu.html");
         await page.locator('#status[data-backend="webgpu"]').waitFor();
         await page.getByText("Points: 4096", { exact: true }).waitFor();

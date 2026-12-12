@@ -4,7 +4,7 @@ Use Node 24.17.0, Bash and npm. The delivered lockfiles pin the example tools an
 
 ```sh
 work=$(mktemp -d)
-bash examples/prepare-clean-apps.sh package/veytraxa-0.1.0-rc.1.tgz "$work"
+bash examples/prepare-clean-apps.sh package/veytraxa-0.1.0-rc.2.tgz "$work"
 (cd "$work/standalone" && PORT=4301 node server.mjs)
 ```
 

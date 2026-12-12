@@ -28,6 +28,12 @@ jobs:
           node-version-file: .node-version
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      - name: Verify the Rust animation kernels
+        run: |
+          rustup show
+          cargo fmt --all --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - name: Verify the packed distribution

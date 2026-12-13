@@ -130,6 +130,10 @@
     "./three/rigid-batching": {
       "types": "./dist/sdk/rigid-batching.d.ts",
       "default": "./dist/sdk/rigid-batching.js"
+    },
+    "./three/studio-region": {
+      "types": "./dist/sdk/studio-region.d.ts",
+      "default": "./dist/sdk/studio-region.js"
     }
   },
   "scripts": {

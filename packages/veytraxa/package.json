@@ -131,6 +131,10 @@
       "types": "./dist/sdk/rigid-batching.d.ts",
       "default": "./dist/sdk/rigid-batching.js"
     },
+    "./three/fixed-loop-cache": {
+      "types": "./dist/sdk/fixed-loop-cache.d.ts",
+      "default": "./dist/sdk/fixed-loop-cache.js"
+    },
     "./three/studio-region": {
       "types": "./dist/sdk/studio-region.d.ts",
       "default": "./dist/sdk/studio-region.js"

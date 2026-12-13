@@ -118,7 +118,15 @@
       "default": "./dist/animation/wasm.js"
     },
     "./wasm/animation_base.wasm": "./dist/wasm/animation_base.wasm",
-    "./wasm/animation_extra.wasm": "./dist/wasm/animation_extra.wasm"
+    "./wasm/animation_extra.wasm": "./dist/wasm/animation_extra.wasm",
+    "./animation/circle-atlas": {
+      "types": "./dist/animation/circle-atlas.d.ts",
+      "default": "./dist/animation/circle-atlas.js"
+    },
+    "./animation/circles-webgl": {
+      "types": "./dist/animation/circles-webgl.d.ts",
+      "default": "./dist/animation/circles-webgl.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node copy-contracts.mjs && node build-wasm.mjs",

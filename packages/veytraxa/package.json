@@ -126,6 +126,10 @@
     "./animation/circles-webgl": {
       "types": "./dist/animation/circles-webgl.d.ts",
       "default": "./dist/animation/circles-webgl.js"
+    },
+    "./three/rigid-batching": {
+      "types": "./dist/sdk/rigid-batching.d.ts",
+      "default": "./dist/sdk/rigid-batching.js"
     }
   },
   "scripts": {

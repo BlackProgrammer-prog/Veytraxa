@@ -1,6 +1,6 @@
 {
   "name": "veytraxa",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0-rc.3",
   "description": "Compiler-driven web graphics and optional framework integrations",
   "type": "module",
   "private": false,
@@ -8,6 +8,7 @@
   "files": [
     "dist",
     "shaders",
+    "docs",
     "bin",
     "THIRD_PARTY_NOTICES.md"
   ],

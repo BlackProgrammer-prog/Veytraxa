@@ -14,3 +14,7 @@ Added the optional controlled glTF loader, native skeletal and morph playback, a
 
 Restores the Rust animation kernels in the public package. The Three.js example
 exercises the base and optional baked WASM paths with real browser transfers.
+
+## Veytraxa 0.1.0-rc.3
+
+Adds optional GPU frame caching for deterministic loops, fixed-camera Studio compositing, rigid GLB batching, a WebGL2 circle atlas and an offline HTML SDK guide.

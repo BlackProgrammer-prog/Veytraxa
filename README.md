@@ -77,3 +77,7 @@ See the [contribution guide](CONTRIBUTING.md), [security policy](SECURITY.md), a
 Consumers install the compiled JS/WASM package without a Rust toolchain.
 CI verifies packed installation on Linux, Windows and macOS and publishes
 version tags through npm Trusted Publishing. See the [release guide](docs/npm-release.md).
+
+## SDK guide
+
+[HTML integration guide](packages/veytraxa/docs/index.html) covers installation, Rust WASM, Three.js and the optional rendering paths.

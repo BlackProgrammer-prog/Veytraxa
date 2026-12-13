@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Veytraxa 0.1.0-rc.3 | SDK guide</title>
+<style>
+:root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
+body { margin: auto; max-width: 76ch; padding: 1.5rem; }
+h1, h2 { line-height: 1.15; } nav { display:flex; flex-wrap:wrap; gap:.4rem 1rem; }
+pre { overflow:auto; padding:1rem; background: color-mix(in srgb, CanvasText 8%, Canvas); border-radius:.4rem; }
+td, th { padding:.55rem; text-align:left; border-bottom:1px solid GrayText; }
+table { border-collapse:collapse; width:100%; } a { text-underline-offset:.2em; }
+</style>
+</head>
+<body>
+<header><h1>Veytraxa SDK</h1><p>Integration guide for 0.1.0-rc.3</p></header>
+<nav aria-label="Contents"><a href="#install">Install</a><a href="#core">Core SDK</a><a href="#three">Three.js</a><a href="#loop">Fixed-loop cache</a><a href="#atlas">Circle atlas</a><a href="#measure">Measurements</a><a href="#deploy">Deployment</a></nav>
+<main>
+<section id="install"><h2>Installation</h2>
+<pre><code>npm install veytraxa@0.1.0-rc.3
+npm install three@0.182.0 # Only for Three.js integrations</code></pre>
+<p>Use Node 24.17 for the reference toolchain. The installed package contains built JavaScript and both Rust WASM modules. Rust is required when building the SDK from source. Serve your application over HTTPS or loopback.</p>
+</section>
+<section id="core"><h2>Core SDK and optional adapters</h2>
+<pre><code>npx veytraxa compile-data --input scene.json --out public/cloud</code></pre>
+<pre><code>import { createEngine } from "veytraxa";
+const engine = createEngine({ canvas });
+const scene = await engine.load("/cloud/data.json");
+scene.render();
+// On teardown:
+engine.dispose();</code></pre>
+<p>The core renderer requires WebGPU. Use <code>veytraxa/react</code> for React integration and <code>veytraxa/next</code> for a Node prebuild. In Next.js, initialize browser renderers in a Client Component effect, cancel the loop on teardown and render essential content independently. The general Canvas 2D animation runtime is available at <code>veytraxa/animation</code>.</p>
+<p>The WASM subpath <code>veytraxa/animation/wasm</code> exports <code>loadOrbitTransform</code> and <code>loadBakedOrbitTransform</code>. Serve the matching <code>veytraxa/wasm/animation_base.wasm</code> or <code>veytraxa/wasm/animation_extra.wasm</code> asset from the app origin as <code>application/wasm</code>. Load each module only where needed.</p>
+</section>
+<section id="three"><h2>Static GLB and Studio rendering</h2>
+<pre><code>import { mountGltf } from "veytraxa/three/gltf";
+import { batchRigidModel } from "veytraxa/three/rigid-batching";
+import { createStudioRegion } from "veytraxa/three/studio-region";
+
+const model = await mountGltf(glbBytes, { parent: scene });
+const batches = model.clips.length === 0 ? batchRigidModel(model.scene) : null;
+const studio = createStudioRegion(renderer, scene, camera, model.scene,
+  [0.18, 0.27, 0.64, 0.59]);
+
+// In the host animation loop, after updating the pose:
+studio.render();
+
+// On teardown:
+studio.dispose();
+batches?.dispose();
+model.dispose();</code></pre>
+<p>Use rigid batching when compatible opaque mesh descendants remain static relative to their root. Skinned, morphing and transmissive meshes remain separate. Use live native glTF mixer playback for interactive or changing motion.</p>
+<p>Studio uses a fixed perspective camera, a quarter-width and quarter-height background plate and a native-density render region. Specify the crop as <code>[left, top, width, height]</code> in normalized top-left coordinates. Keep moving geometry, shadows and refraction rays inside the region. Use a WebGL renderer with half-float render-target support, update camera aspect on resize and recreate Studio after changing the camera or background. Use direct scene rendering for unsupported devices or a moving camera. Filtering and compositing may yield different pixels.</p>
+</section>
+<section id="loop"><h2>Deterministic fixed-loop cache</h2>
+<pre><code>import { createFixedLoopCache } from "veytraxa/three/fixed-loop-cache";
+
+const cache = createFixedLoopCache(renderer, {
+  poseCount: 72,
+  byteBudget: 256 * 1024 * 1024,
+});
+
+function frame(elapsedMs) {
+  const phase = (elapsedMs / 13090) % 1;
+  return cache.render(phase, sampledPhase =&gt; {
+    model.scene.rotation.y = sampledPhase * Math.PI * 2;
+    studio.render(); // Or renderer.render(scene, camera).
+  });
+}
+
+// After changes to the scene or render settings:
+cache.invalidate();
+// On teardown:
+cache.dispose();</code></pre>
+<p>Phase is measured in turns. The render callback draws synchronously to the renderer's default framebuffer. A cold pose renders and copies into a GPU texture. Later visits reuse the stored pixels. On a hit, the callback is skipped and scene transforms stay at their previous values. Use live rendering where other systems need those transforms on every update.</p>
+<p><code>render()</code> returns <code>{ hit, size, capacity }</code>. Invalidation is automatic on canvas resize and WebGL context loss. Call <code>invalidate()</code> after changing lighting, asset, camera, presentation or renderer settings. A speed change may reuse the cache when it only changes phase selection.</p>
+<p>Raw frame payload is <code>width × height × 4 × poseCount</code> bytes, excluding renderer and driver allocations. The example uses 253.125 MiB at 720p. When the complete cache would exceed the budget, the callback receives the original phase and <code>capacity</code> is zero. Smaller per-device budgets or fewer poses trade motion sampling density for memory. A full-size capture is GPU-local and lives for the renderer session.</p>
+</section>
+<section id="atlas"><h2>WebGL2 circle position atlas</h2>
+<pre><code>// Build: bake the compiled AnimationPlan and serve the resulting bytes.
+import { bakeCircleAtlas } from "veytraxa/animation/circle-atlas";
+const atlas = bakeCircleAtlas(plan);
+
+// Browser: fetch those bytes as an ArrayBuffer.
+import { createWebGLCircleRenderer } from "veytraxa/animation/circles-webgl";
+const gl = canvas.getContext("webgl2");
+if (gl) {
+  const circles = createWebGLCircleRenderer(gl, plan, atlasBytes);
+  circles.draw(0);
+  // On teardown:
+  circles.dispose();
+}
+</code></pre>
+<p>The atlas stores fixed-point positions by tick and circle. It targets unstroked circles with fixed radii and hex fills. Use a dedicated matching-aspect WebGL2 canvas, call <code>draw(tick)</code> and dispose on teardown. The Canvas 2D runtime covers general shapes and unsupported devices.</p>
+<p><a href="https://github.com/BlackProgrammer-prog/Veytraxa/blob/main/docs/circle-atlas.md">Circle atlas design notes</a></p>
+</section>
+<section id="measure"><h2>Interpreting the measurements</h2>
+<table><thead><tr><th>Local benchmark</th><th>Baseline</th><th>Optimized</th></tr></thead><tbody>
+<tr><td>4K median render plus readback</td><td>60.3–60.4 ms, Three.js</td><td>47.4–47.9 ms, Studio</td></tr>
+<tr><td>4K desktop Lighthouse navigation</td><td>67, Three.js</td><td>71, Studio</td></tr>
+<tr><td>720p canvas updates after warmup</td><td>104–118 FPS, live Studio</td><td>120 FPS, loop cache</td></tr>
+</tbody></table>
+<p>These local Chrome measurements used one rotating Car Concept GLB. The cache's FPS includes repeated presentations of the same sampled pose. The result is a workload example. Track startup, steady-state frame time, visual differences, memory and cold-cache behavior separately.</p>
+</section>
+<section id="deploy"><h2>Deployment and troubleshooting</h2>
+<ul>
+<li>Use production builds for benchmarking. Run renderer routes separately.</li>
+<li>Serve trusted assets with correct MIME types. For data-scene assets use <code>application/octet-stream</code> for VXB and <code>text/wgsl</code> for WGSL with accurate content length and no HTTP content encoding.</li>
+<li>Keep initial controls and a fallback visible during GPU setup. Respect reduced motion and stop producing frames while hidden.</li>
+<li>When a crop clips shadows or refraction, enlarge the crop or use live full-frame rendering.</li>
+<li>When cache capacity is zero, check canvas backing dimensions and byte budget. When a frame appears stale, verify invalidation after all relevant scene changes.</li>
+<li>Validate target browser and hardware combinations. The optional graphics optimizations are release-candidate APIs.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

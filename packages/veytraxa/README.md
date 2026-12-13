@@ -3,7 +3,7 @@
 Veytraxa compiles point, edge and animation inputs into browser assets. Use its independent WebGPU data renderer, the React adapter, a Node prebuild for Next.js, or the Three.js point-cloud companion.
 
 ```sh
-npm install ./veytraxa-0.1.0-rc.2.tgz
+npm install veytraxa@0.1.0-rc.3
 npx --no-install veytraxa compile-data --input scene.json --out public/cloud
 ```
 
@@ -51,3 +51,7 @@ update(0, 0.55, 0.15, matrix);
 
 The optional `loadBakedOrbitTransform` loads a separate module for interpolating
 baked sine/cosine pairs. The application owns the render loop and its matrix.
+
+## SDK guide
+
+[HTML integration guide](docs/index.html) covers fixed-loop caching, Studio rendering, rigid batching and the WebGL2 circle atlas.
